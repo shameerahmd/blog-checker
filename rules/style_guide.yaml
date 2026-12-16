@@ -1,0 +1,131 @@
+rules:
+  - id: long-sentence
+    type: max_sentence_words
+    limit: 25
+    severity: medium
+    message: "Sentence is over 25 words"
+    suggestion: "Split into two sentences"
+
+  - id: long-paragraph
+    type: max_paragraph_sentences
+    limit: 5
+    severity: low
+    message: "Paragraph is over 5 sentences"
+    suggestion: "Break it into shorter paragraphs"
+
+  - id: repeated-openings
+    type: repeated_openings
+    count: 3
+    severity: low
+    message: "Several sentences in a row start with the same word"
+    suggestion: "Vary the sentence start"
+
+  - id: passive-voice
+    type: regex
+    pattern: '\b(is|are|was|were|be|been|being)\s+\w+(ed|en)\b'
+    severity: medium
+    message: "Possible passive voice"
+    suggestion: "Name who does the action, e.g. 'The team implemented it'"
+
+  - id: filler-words
+    type: word_list
+    words: [very, really, just, actually, basically, quite, simply, literally]
+    severity: low
+    message: "Filler word"
+    suggestion: "Delete it or use a stronger word"
+
+  - id: buzzwords
+    type: word_list
+    words:
+      [
+        leverage,
+        synergy,
+        cutting-edge,
+        game-changing,
+        best-in-class,
+        paradigm shift,
+        seamless,
+        holistic,
+        revolutionary,
+      ]
+    severity: medium
+    message: "Buzzword"
+    suggestion: "Say what it actually does"
+
+  - id: hedging
+    type: regex
+    pattern: '\b(might|could|may)\s+(possibly|potentially|perhaps)\b'
+    severity: medium
+    message: "Hedging"
+    suggestion: "Commit to the claim or cut it"
+
+  - id: banned-phrases
+    type: word_list
+    words:
+      [
+        "in today's fast-paced world",
+        "at the end of the day",
+        "think outside the box",
+        "move the needle",
+        "in this day and age",
+      ]
+    severity: high
+    message: "Banned phrase"
+    suggestion: "Cut it or say something specific"
+
+  - id: exclamation-marks
+    type: regex
+    pattern: "!"
+    severity: low
+    message: "Exclamation mark"
+    suggestion: "Use a full stop; let the facts carry the excitement"
+
+  - id: weak-openers
+    type: regex
+    pattern: '\bthere (is|are|was|were)\b'
+    severity: low
+    message: "Weak sentence opener"
+    suggestion: "Start with the real subject"
+
+  - id: jargon
+    type: word_list
+    words:
+      [ideate, touch base, circle back, low-hanging fruit, deep dive, bandwidth]
+    severity: medium
+    message: "Jargon"
+    suggestion: "Use plain language"
+
+  - id: wordy-phrases
+    type: word_list
+    words:
+      [in order to, due to the fact that, a number of, at this point in time]
+    severity: low
+    message: "Wordy phrase"
+    suggestion: "Use a shorter form, such as 'to' or 'because'"
+
+  - id: praise-words
+    type: word_list
+    words: [amazing, incredible, awesome, world-class, unbeatable]
+    severity: medium
+    message: "Unsupported praise"
+    suggestion: "Show evidence instead of praise"
+
+  - id: weasel-words
+    type: word_list
+    words: [many people say, some say, it is said, studies show, experts agree]
+    severity: medium
+    message: "Vague claim"
+    suggestion: "Name the source or cut it"
+
+  - id: self-congratulation
+    type: word_list
+    words:
+      [
+        we are excited to,
+        we are proud to,
+        we are thrilled to,
+        pleased to announce,
+      ]
+    severity: low
+    message: "Self-congratulating opener"
+    suggestion: "Lead with what the reader gets"

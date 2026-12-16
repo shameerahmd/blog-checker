@@ -1,5 +1,5 @@
 import typer
-
+from checker.rules import run_rules
 from checker.loader import load_text
 from checker.metrics import compute_metrics
 
@@ -25,6 +25,14 @@ def analyze(path: str = typer.Argument(..., help="Path to a .md, .txt or .docx d
     typer.echo("-" * 44)
     for name, value in metrics.items():
         typer.echo(f"{name.replace('_', ' ').capitalize():<34}{value}")
+
+    findings = run_rules(lines)
+    typer.echo("")
+    typer.echo(f"Findings: {len(findings)}")
+    typer.echo("-" * 44)
+    for f in findings:
+        typer.echo(f'Line {f.line} [{f.severity}] {f.rule_id}: "{f.matched_text}"')
+        typer.echo(f"    -> {f.suggestion}")
 
 
 if __name__ == "__main__":
