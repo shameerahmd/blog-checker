@@ -2,6 +2,8 @@ import typer
 from checker.rules import run_rules
 from checker.loader import load_text
 from checker.metrics import compute_metrics
+from checker.rules import run_rules
+from checker.score import calculate_score
 
 app = typer.Typer(help="Blog post readability and tone checker.")
 
@@ -21,8 +23,12 @@ def analyze(path: str = typer.Argument(..., help="Path to a .md, .txt or .docx d
         raise typer.Exit(code=1) from error
 
     metrics = compute_metrics(lines)
+    findings = run_rules(lines)
+    score = calculate_score(findings, metrics["word_count"])
+
     typer.echo(f"Readability report for {path}")
     typer.echo("-" * 44)
+    typer.echo(f"{'Overall score':<34}{score} / 100")
     for name, value in metrics.items():
         typer.echo(f"{name.replace('_', ' ').capitalize():<34}{value}")
 

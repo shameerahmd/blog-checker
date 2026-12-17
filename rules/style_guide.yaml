@@ -129,3 +129,25 @@ rules:
     severity: low
     message: "Self-congratulating opener"
     suggestion: "Lead with what the reader gets"
+
+  - id: soft-hedges
+    type: word_list
+    words: [sort of, kind of, somewhat, arguably, I think, we feel, it seems]
+    severity: low
+    message: "Soft hedge weakens the point"
+    suggestion: "State it directly, or back it up with evidence"
+
+  - id: cliches
+    type: word_list
+    words:
+      [
+        game changer,
+        win-win,
+        hit the ground running,
+        tip of the iceberg,
+        going forward,
+        moving forward,
+      ]
+    severity: low
+    message: "Cliche"
+    suggestion: "Say the specific thing you mean"
