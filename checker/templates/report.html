@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Readability report: {{ title }}</title>
+<style>
+  body { font-family: system-ui, "Segoe UI", Arial, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #1f2933; line-height: 1.6; }
+  h1 { margin-bottom: 0; }
+  .score { font-size: 3rem; font-weight: 700; margin: 1rem 0 0; }
+  .score small { font-size: 1rem; font-weight: 400; }
+  .good { color: #1b7f3b; } .ok { color: #a56a00; } .bad { color: #b42318; }
+  table { border-collapse: collapse; width: 100%; margin: .5rem 0 1.5rem; }
+  th, td { border-bottom: 1px solid #e4e7eb; padding: .4rem .6rem; text-align: left; vertical-align: top; }
+  mark { padding: 0 2px; border-radius: 3px; color: inherit; }
+  .sev-high { background: #f9bebe; } .sev-medium { background: #f9dca4; } .sev-low { background: #fff3b0; }
+  .tag { padding: 1px 8px; border-radius: 999px; font-size: .85rem; }
+  .line { display: flex; gap: 1rem; }
+  .num { color: #9aa5b1; min-width: 2.5rem; text-align: right; font-variant-numeric: tabular-nums; padding-top: .3rem; }
+  .line p, .line h2, .line h3, .line h4 { margin: .3rem 0; }
+</style>
+</head>
+<body>
+  <h1>Readability report</h1>
+  <p>{{ title }}</p>
+
+  <p class="score {{ label_class }}">{{ score }} <small>/ 100 &middot; {{ label_text }}</small></p>
+  <p>
+    <span class="tag sev-high">{{ counts.high }} high</span>
+    <span class="tag sev-medium">{{ counts.medium }} medium</span>
+    <span class="tag sev-low">{{ counts.low }} low</span>
+  </p>
+
+  <h2>Metrics</h2>
+  <table>
+    {% for name, value in metrics %}
+    <tr><th>{{ name }}</th><td>{{ value }}</td></tr>
+    {% endfor %}
+  </table>
+
+  <h2>Your draft, with findings highlighted</h2>
+  <p>Hover over a highlight to see the suggested fix.</p>
+  {% for block in blocks %}
+  <div class="line">
+    <span class="num">{{ block.number }}</span>
+    {% if block.heading_level %}
+    <h{{ block.heading_level }}>{{ block.html }}</h{{ block.heading_level }}>
+    {% else %}
+    <p>{{ block.html }}</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+
+  <h2>All findings</h2>
+  {% if findings %}
+  <table>
+    <tr><th>Line</th><th>Severity</th><th>Found</th><th>What to do</th></tr>
+    {% for f in findings %}
+    <tr>
+      <td>{{ f.line }}</td>
+      <td><span class="tag sev-{{ f.severity }}">{{ f.severity }}</span></td>
+      <td>{{ f.matched_text }}</td>
+      <td>{{ f.message }}. {{ f.suggestion }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p>No findings. Nice work.</p>
+  {% endif %}
+</body>
+</html>
