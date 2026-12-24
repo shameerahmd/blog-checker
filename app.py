@@ -4,9 +4,9 @@ from pathlib import Path
 import streamlit as st
 import streamlit.components.v1 as components
 
+from checker import report as report_module
 from checker.loader import load_text
 from checker.metrics import compute_metrics
-from checker import report as report_module
 from checker.rules import run_rules
 from checker.score import calculate_score
 
@@ -15,15 +15,13 @@ def _fallback_build_report(name, lines, metrics, findings, score):
     """Render a simple HTML report if the report module has no builder."""
     import html
 
-    rows = "".join(
-        "<li><strong>Line {line}</strong> [{severity}] {text} — {message}</li>".format(
-            line=html.escape(str(finding.line)),
-            severity=html.escape(str(finding.severity)),
-            text=html.escape(str(finding.matched_text)),
-            message=html.escape(str(finding.message)),
+    rows = (
+        "".join(
+            f"<li><strong>Line {html.escape(str(finding.line))}</strong> [{html.escape(str(finding.severity))}] {html.escape(str(finding.matched_text))} — {html.escape(str(finding.message))}</li>"
+            for finding in findings
         )
-        for finding in findings
-    ) or "<li>No findings. Nice work.</li>"
+        or "<li>No findings. Nice work.</li>"
+    )
 
     return """
     <!doctype html>
@@ -40,16 +38,22 @@ def _fallback_build_report(name, lines, metrics, findings, score):
         title=html.escape(name),
         score=html.escape(str(score)),
         rows=rows,
-        draft="".join("<li>{}</li>".format(html.escape(line)) for line in lines),
+        draft="".join(f"<li>{html.escape(line)}</li>" for line in lines),
     )
 
 
 build_report = getattr(report_module, "build_report", _fallback_build_report)
-score_label = getattr(report_module, "score_label", lambda score: (
-    ("good", "Excellent") if score >= 80 else
-    ("ok", "Needs work") if score >= 60 else
-    ("bad", "Needs significant work")
-))
+score_label = getattr(
+    report_module,
+    "score_label",
+    lambda score: (
+        ("good", "Excellent")
+        if score >= 80
+        else ("ok", "Needs work")
+        if score >= 60
+        else ("bad", "Needs significant work")
+    ),
+)
 
 st.set_page_config(page_title="Blog Checker", layout="centered")
 
@@ -107,7 +111,9 @@ def analyze_upload(name: str, data: bytes):
 st.markdown(STYLE, unsafe_allow_html=True)
 st.markdown(HERO, unsafe_allow_html=True)
 
-uploaded = st.file_uploader("Upload a draft (.md, .txt or .docx)", type=["md", "txt", "docx"])
+uploaded = st.file_uploader(
+    "Upload a draft (.md, .txt or .docx)", type=["md", "txt", "docx"]
+)
 
 if uploaded is None:
     st.info("Upload a draft to see its score and the lines to fix.")
@@ -116,7 +122,7 @@ if uploaded is None:
 
 try:
     lines, metrics, findings, score = analyze_upload(uploaded.name, uploaded.getvalue())
-except Exception as error:  # show any read problem to the writer instead of a traceback
+except Exception as error:  # noqa: BLE001 - UI boundary: show any read error to the writer
     st.error(f"Could not read this file: {error}")
     st.stop()
 
@@ -131,8 +137,13 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-counts = {level: sum(1 for f in findings if f.severity == level) for level in ("high", "medium", "low")}
-st.caption(f"{counts['high']} high  |  {counts['medium']} medium  |  {counts['low']} low")
+counts = {
+    level: sum(1 for f in findings if f.severity == level)
+    for level in ("high", "medium", "low")
+}
+st.caption(
+    f"{counts['high']} high  |  {counts['medium']} medium  |  {counts['low']} low"
+)
 
 col1, col2, col3, col4 = st.columns(4)
 col1.metric("Words", metrics["word_count"])
@@ -148,7 +159,9 @@ st.download_button(
     mime="text/html",
 )
 
-tab_findings, tab_draft, tab_metrics = st.tabs(["Findings", "Highlighted draft", "All metrics"])
+tab_findings, tab_draft, tab_metrics = st.tabs(
+    ["Findings", "Highlighted draft", "All metrics"]
+)
 
 with tab_findings:
     if findings:

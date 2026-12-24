@@ -25,7 +25,10 @@ def test_long_sentence_share():
 
 
 def test_passive_voice_estimate():
-    assert compute_metrics([(1, "The report was written by the team.")])["passive_count"] == 1
+    assert (
+        compute_metrics([(1, "The report was written by the team.")])["passive_count"]
+        == 1
+    )
     assert compute_metrics([(1, "The team wrote the report.")])["passive_count"] == 0
 
 
@@ -37,5 +40,12 @@ def test_empty_input_does_not_crash():
 
 def test_simple_text_is_easier_to_read():
     simple = compute_metrics([(1, "The cat sat. The dog ran.")])
-    hard = compute_metrics([(1, "Organizational interoperability necessitates comprehensive infrastructural standardization.")])
+    hard = compute_metrics(
+        [
+            (
+                1,
+                "Organizational interoperability necessitates comprehensive infrastructural standardization.",
+            )
+        ]
+    )
     assert simple["flesch_reading_ease"] > hard["flesch_reading_ease"]

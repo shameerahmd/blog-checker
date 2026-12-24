@@ -16,3 +16,12 @@ def test_analyze_prints_report(tmp_path):
 def test_analyze_missing_file_fails():
     result = runner.invoke(app, ["analyze", "nope.md"])
     assert result.exit_code == 1
+
+
+def test_analyze_writes_html_report(tmp_path):
+    draft = tmp_path / "a.md"
+    draft.write_text("# Title\n\nThis is very good.\n", encoding="utf-8")
+    out = tmp_path / "report.html"
+    result = runner.invoke(app, ["analyze", str(draft), "--report", str(out)])
+    assert result.exit_code == 0
+    assert "<html" in out.read_text(encoding="utf-8")

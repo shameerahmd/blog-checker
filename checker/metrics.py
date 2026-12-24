@@ -31,12 +31,22 @@ def compute_metrics(lines: list[tuple[int, str]]) -> dict:
     return {
         "word_count": total_words,
         "sentence_count": sentence_count,
-        "avg_sentence_length": round(total_words / sentence_count, 1) if sentence_count else 0,
-        "long_sentence_share": round(long_count / sentence_count, 2) if sentence_count else 0,
-        "flesch_reading_ease": round(getattr(textstat, "flesch_reading_ease")(prose), 1) if prose else 0,
-        "flesch_kincaid_grade": round(getattr(textstat, "flesch_kincaid_grade")(prose), 1) if prose else 0,
+        "avg_sentence_length": round(total_words / sentence_count, 1)
+        if sentence_count
+        else 0,
+        "long_sentence_share": round(long_count / sentence_count, 2)
+        if sentence_count
+        else 0,
+        "flesch_reading_ease": round(textstat.flesch_reading_ease(prose), 1)
+        if prose
+        else 0,
+        "flesch_kincaid_grade": round(textstat.flesch_kincaid_grade(prose), 1)
+        if prose
+        else 0,
         "heading_count": len(headings),
         "paragraph_count": len(paragraphs),
-        "longest_paragraph_sentences": max((len(split_sentences(p)) for p in paragraphs), default=0),
+        "longest_paragraph_sentences": max(
+            (len(split_sentences(p)) for p in paragraphs), default=0
+        ),
         "passive_count": len(PASSIVE.findall(prose)),
     }

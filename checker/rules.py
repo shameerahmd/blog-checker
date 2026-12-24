@@ -6,7 +6,9 @@ import yaml
 
 from checker.metrics import split_sentences
 
-DEFAULT_RULES_PATH = Path(__file__).resolve().parent.parent / "rules" / "style_guide.yaml"
+DEFAULT_RULES_PATH = (
+    Path(__file__).resolve().parent.parent / "rules" / "style_guide.yaml"
+)
 
 
 @dataclass
@@ -26,18 +28,28 @@ def load_rules(path: Path | str = DEFAULT_RULES_PATH) -> list[dict]:
 
 
 def _finding(rule: dict, line: int, matched: str) -> Finding:
-    return Finding(rule["id"], line, matched, rule["severity"], rule["message"], rule["suggestion"])
+    return Finding(
+        rule["id"], line, matched, rule["severity"], rule["message"], rule["suggestion"]
+    )
 
 
 def check_word_list(rule: dict, lines: list[tuple[int, str]]) -> list[Finding]:
     terms = "|".join(re.escape(word) for word in rule["words"])
     pattern = re.compile(rf"\b({terms})\b", re.IGNORECASE)
-    return [_finding(rule, n, m.group(0)) for n, text in lines for m in pattern.finditer(text)]
+    return [
+        _finding(rule, n, m.group(0))
+        for n, text in lines
+        for m in pattern.finditer(text)
+    ]
 
 
 def check_regex(rule: dict, lines: list[tuple[int, str]]) -> list[Finding]:
     pattern = re.compile(rule["pattern"], re.IGNORECASE)
-    return [_finding(rule, n, m.group(0)) for n, text in lines for m in pattern.finditer(text)]
+    return [
+        _finding(rule, n, m.group(0))
+        for n, text in lines
+        for m in pattern.finditer(text)
+    ]
 
 
 def check_max_sentence_words(rule: dict, lines: list[tuple[int, str]]) -> list[Finding]:
@@ -49,7 +61,9 @@ def check_max_sentence_words(rule: dict, lines: list[tuple[int, str]]) -> list[F
     return findings
 
 
-def check_max_paragraph_sentences(rule: dict, lines: list[tuple[int, str]]) -> list[Finding]:
+def check_max_paragraph_sentences(
+    rule: dict, lines: list[tuple[int, str]]
+) -> list[Finding]:
     return [
         _finding(rule, n, text[:60] + "...")
         for n, text in lines
@@ -84,7 +98,9 @@ RULE_TYPES = {
 }
 
 
-def run_rules(lines: list[tuple[int, str]], rules: list[dict] | None = None) -> list[Finding]:
+def run_rules(
+    lines: list[tuple[int, str]], rules: list[dict] | None = None
+) -> list[Finding]:
     """Run every rule over the draft's text (headings skipped) and return findings by line."""
     rules = load_rules() if rules is None else rules
     prose = [(n, text) for n, text in lines if not text.startswith("#")]
@@ -92,6 +108,8 @@ def run_rules(lines: list[tuple[int, str]], rules: list[dict] | None = None) -> 
     for rule in rules:
         check = RULE_TYPES.get(rule["type"])
         if check is None:
-            raise ValueError(f"Unknown rule type '{rule['type']}' in rule '{rule['id']}'")
+            raise ValueError(
+                f"Unknown rule type '{rule['type']}' in rule '{rule['id']}'"
+            )
         findings.extend(check(rule, prose))
     return sorted(findings, key=lambda f: (f.line, f.rule_id))

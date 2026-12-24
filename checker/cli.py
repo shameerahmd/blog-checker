@@ -1,7 +1,10 @@
+from pathlib import Path
+from typing import Annotated
 import typer
-from checker.rules import run_rules
+
 from checker.loader import load_text
 from checker.metrics import compute_metrics
+from checker.report import build_report
 from checker.rules import run_rules
 from checker.score import calculate_score
 
@@ -14,8 +17,13 @@ def main() -> None:
 
 
 @app.command()
-def analyze(path: str = typer.Argument(..., help="Path to a .md, .txt or .docx draft")) -> None:
-    """Print readability metrics for a draft."""
+def analyze(
+    path: Annotated[str, typer.Argument(help="Path to a .md, .txt or .docx draft")],
+    report_path: Annotated[
+        Path | None, typer.Option("--report", help="Also write an HTML report to this file")
+    ] = None,
+) -> None:
+    """Print the score, readability metrics and style findings for a draft."""
     try:
         lines = load_text(path)
     except (FileNotFoundError, ValueError) as error:
@@ -32,13 +40,18 @@ def analyze(path: str = typer.Argument(..., help="Path to a .md, .txt or .docx d
     for name, value in metrics.items():
         typer.echo(f"{name.replace('_', ' ').capitalize():<34}{value}")
 
-    findings = run_rules(lines)
     typer.echo("")
     typer.echo(f"Findings: {len(findings)}")
     typer.echo("-" * 44)
     for f in findings:
         typer.echo(f'Line {f.line} [{f.severity}] {f.rule_id}: "{f.matched_text}"')
         typer.echo(f"    -> {f.suggestion}")
+
+    if report_path is not None:
+        html = build_report(Path(path).name, lines, metrics, findings, score)
+        report_path.write_text(html, encoding="utf-8")
+        typer.echo("")
+        typer.echo(f"HTML report written to {report_path}")
 
 
 if __name__ == "__main__":

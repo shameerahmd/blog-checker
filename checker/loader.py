@@ -23,4 +23,8 @@ def load_text(path: str) -> list[tuple[int, str]]:
     else:
         raw = file.read_text(encoding="utf-8").splitlines()
 
-    return [(number, text.strip()) for number, text in enumerate(raw, start=1) if text.strip()]
+    return [
+        (number, text.strip())
+        for number, text in enumerate(raw, start=1)
+        if text.strip()
+    ]

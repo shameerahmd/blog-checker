@@ -18,7 +18,9 @@ def test_known_value():
 
 
 def test_high_severity_costs_more_than_low():
-    assert calculate_score([finding("high")], 100) < calculate_score([finding("low")], 100)
+    assert calculate_score([finding("high")], 100) < calculate_score(
+        [finding("low")], 100
+    )
 
 
 def test_score_never_below_zero():

@@ -12,4 +12,6 @@ for path in sorted(Path("samples").glob("*")):
     words = compute_metrics(lines)["word_count"]
     findings = run_rules(lines)
     score = calculate_score(findings, words)
-    print(f"{path.name:<25}{words:>6} words {len(findings):>4} findings   score {score:>6}")
+    print(
+        f"{path.name:<25}{words:>6} words {len(findings):>4} findings   score {score:>6}"
+    )
