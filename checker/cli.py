@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Annotated
 import typer
-
+from checker.compare import compare_files
 from checker.loader import load_text
 from checker.metrics import compute_metrics
 from checker.report import build_report
@@ -52,6 +52,32 @@ def analyze(
         report_path.write_text(html, encoding="utf-8")
         typer.echo("")
         typer.echo(f"HTML report written to {report_path}")
+
+@app.command()
+def compare(
+    old: Annotated[str, typer.Argument(help="Earlier version of the draft")],
+    new: Annotated[str, typer.Argument(help="Newer version of the draft")],
+) -> None:
+    """Compare two versions of a draft and show whether the score improved."""
+    try:
+        result = compare_files(old, new)
+    except (FileNotFoundError, ValueError) as error:
+        typer.echo(f"Error: {error}", err=True)
+        raise typer.Exit(code=1) from error
+
+    delta = result["delta"]
+    if delta > 0:
+        verdict = f"Improved by {delta} points"
+    elif delta < 0:
+        verdict = f"Got worse by {abs(delta)} points"
+    else:
+        verdict = "No change in score"
+
+    typer.echo(f"Old score: {result['old_score']}")
+    typer.echo(f"New score: {result['new_score']}")
+    typer.echo(verdict)
+    for rule_id, (before, after) in result["rule_changes"].items():
+        typer.echo(f"  {rule_id}: {before} -> {after}")        
 
 
 if __name__ == "__main__":

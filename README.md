@@ -40,6 +40,7 @@ Command line:
 ```bash
 python -m checker analyze samples/post1.md
 python -m checker analyze samples/post1.md --report report.html
+python -m checker compare old_draft.md new_draft.md
 ```
 
 Web app:
